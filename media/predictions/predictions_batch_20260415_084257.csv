@@ -1,0 +1,11 @@
+axe,month,year,quarter,lag_1,rolling_mean_3,nb_trains,prediction,prediction_label,probability,raw_probability,threshold_used,calibration_method
+PARIS - LYON,1,2026,1,84.2,86.7,1200,0,Risque faible,0.0,0.16333333333333333,0.5,isotonic
+LYON - MARSEILLE,2,2026,1,78.5,80.1,950,0,Risque faible,0.0,0.11666666666666667,0.5,isotonic
+BORDEAUX - TOULOUSE,3,2026,1,71.0,73.4,870,0,Risque faible,0.0,0.11666666666666667,0.5,isotonic
+LILLE - PARIS,4,2026,2,88.1,87.6,1400,0,Risque faible,0.0,0.2,0.5,isotonic
+NANTES - RENNES,5,2026,2,76.4,77.8,620,0,Risque faible,0.11888111888111884,0.3,0.5,isotonic
+STRASBOURG - METZ,6,2026,2,82.3,81.1,710,0,Risque faible,0.25874125874125864,0.36666666666666664,0.5,isotonic
+PARIS - LILLE,7,2026,3,90.0,89.2,1500,0,Risque faible,0.3286713286713287,0.4,0.5,isotonic
+TOULOUSE - MONTPELLIER,8,2026,3,69.7,70.5,540,0,Risque faible,0.01398601398601396,0.25,0.5,isotonic
+NICE - MARSEILLE,9,2026,3,74.8,75.9,980,0,Risque faible,0.01398601398601396,0.25,0.5,isotonic
+DIJON - LYON,10,2026,4,79.1,80.6,660,0,Risque faible,0.0,0.22666666666666666,0.5,isotonic

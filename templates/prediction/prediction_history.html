@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Historique | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>Historique des prédictions</h2>
+            <p>Explorez, filtrez et exportez les prédictions déjà réalisées dans l’application.</p>
+        </div>
+        <div class="section-actions">
+            <a href="{% url 'prediction:prediction_home' %}" class="btn btn-primary">Nouvelle prédiction</a>
+            <a href="{% url 'prediction:export_prediction_history_csv' %}?axe={{ request.GET.axe|default:'' }}&prediction={{ request.GET.prediction|default:'' }}" class="btn btn-secondary">Export CSV</a>
+        </div>
+    </div>
+
+    <form method="get" class="filter-panel" id="historyFilterForm">
+        <div class="form-grid-pro form-grid-pro-2">
+            <div class="form-group">
+                <label for="{{ filter_form.axe.id_for_label }}">{{ filter_form.axe.label }}</label>
+                {{ filter_form.axe }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ filter_form.prediction.id_for_label }}">{{ filter_form.prediction.label }}</label>
+                {{ filter_form.prediction }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Réinitialiser</button>
+        </div>
+    </form>
+
+    {% if predictions %}
+        <div class="table-shell">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Axe</th>
+                        <th>Mois</th>
+                        <th>Année</th>
+                        <th>Trimestre</th>
+                        <th>Lag 1</th>
+                        <th>Moyenne glissante 3</th>
+                        <th>Nb trains</th>
+                        <th>Résultat</th>
+                        <th>Probabilité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in predictions %}
+                        <tr>
+                            <td>{{ item.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>{{ item.axe }}</td>
+                            <td>{{ item.month }}</td>
+                            <td>{{ item.year }}</td>
+                            <td>{{ item.quarter }}</td>
+                            <td>{{ item.lag_1|floatformat:3 }}</td>
+                            <td>{{ item.rolling_mean_3|floatformat:3 }}</td>
+                            <td>{{ item.nb_trains|default:"-" }}</td>
+                            <td>
+                                {% if item.prediction == 1 %}
+                                    <span class="status-pill status-danger">Risque élevé</span>
+                                {% else %}
+                                    <span class="status-pill status-success">Risque faible</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.probability is not None %}
+                                    {{ item.probability|floatformat:3 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Aucune prédiction trouvée</h3>
+            <p>Essaie de modifier les filtres ou ajoute une nouvelle prédiction.</p>
+        </div>
+    {% endif %}
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const resetBtn = document.getElementById('resetFiltersBtn');
+    const form = document.getElementById('historyFilterForm');
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+            if (form) {
+                const inputs = form.querySelectorAll('input, select');
+                inputs.forEach(function (field) {
+                    if (field.tagName === 'SELECT') {
+                        field.selectedIndex = 0;
+                    } else {
+                        field.value = '';
+                    }
+                });
+            }
+
+            window.location.href = "{% url 'prediction:prediction_history' %}";
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,216 @@
+{
+    "dataset_used": "régularité_mensuelle_sncf_enrichie_processed.csv",
+    "selected_model": "random_forest",
+    "selected_metrics": {
+        "model_name": "random_forest",
+        "accuracy": 0.8,
+        "precision": 0.8333333333333334,
+        "recall": 0.8333333333333334,
+        "f1": 0.8333333333333334,
+        "roc_auc": 0.7708333333333334,
+        "confusion_matrix": [
+            [
+                3,
+                1
+            ],
+            [
+                1,
+                5
+            ]
+        ],
+        "classification_report": "              precision    recall  f1-score   support\n\n           0       0.75      0.75      0.75         4\n           1       0.83      0.83      0.83         6\n\n    accuracy                           0.80        10\n   macro avg       0.79      0.79      0.79        10\nweighted avg       0.80      0.80      0.80        10\n",
+        "best_threshold": 0.3,
+        "validation_f1_at_best_threshold": 0.4,
+        "calibration_method": "isotonic",
+        "brier_score": 0.33611091111141117,
+        "log_loss": 1.9896360666207944,
+        "calibration_curve": {
+            "mean_predicted_value": [
+                0.041667416666666665,
+                0.3333333333333333
+            ],
+            "fraction_of_positives": [
+                0.25,
+                0.8333333333333334
+            ]
+        }
+    },
+    "all_results": [
+        {
+            "model_name": "logistic_regression",
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857,
+            "roc_auc": 0.5833333333333334,
+            "confusion_matrix": [
+                [
+                    4,
+                    0
+                ],
+                [
+                    5,
+                    1
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       0.44      1.00      0.62         4\n           1       1.00      0.17      0.29         6\n\n    accuracy                           0.50        10\n   macro avg       0.72      0.58      0.45        10\nweighted avg       0.78      0.50      0.42        10\n",
+            "best_threshold": 0.3,
+            "validation_f1_at_best_threshold": 0.5,
+            "calibration_method": "isotonic",
+            "brier_score": 0.5444434444453444,
+            "log_loss": 7.017616907849148,
+            "calibration_curve": {
+                "mean_predicted_value": [
+                    1e-06,
+                    0.3333333333333333
+                ],
+                "fraction_of_positives": [
+                    0.5555555555555556,
+                    1.0
+                ]
+            }
+        },
+        {
+            "model_name": "random_forest",
+            "accuracy": 0.8,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "roc_auc": 0.7708333333333334,
+            "confusion_matrix": [
+                [
+                    3,
+                    1
+                ],
+                [
+                    1,
+                    5
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       0.75      0.75      0.75         4\n           1       0.83      0.83      0.83         6\n\n    accuracy                           0.80        10\n   macro avg       0.79      0.79      0.79        10\nweighted avg       0.80      0.80      0.80        10\n",
+            "best_threshold": 0.3,
+            "validation_f1_at_best_threshold": 0.4,
+            "calibration_method": "isotonic",
+            "brier_score": 0.33611091111141117,
+            "log_loss": 1.9896360666207944,
+            "calibration_curve": {
+                "mean_predicted_value": [
+                    0.041667416666666665,
+                    0.3333333333333333
+                ],
+                "fraction_of_positives": [
+                    0.25,
+                    0.8333333333333334
+                ]
+            }
+        },
+        {
+            "model_name": "extra_trees",
+            "accuracy": 0.7,
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "roc_auc": 0.6875000000000001,
+            "confusion_matrix": [
+                [
+                    1,
+                    3
+                ],
+                [
+                    0,
+                    6
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      0.25      0.40         4\n           1       0.67      1.00      0.80         6\n\n    accuracy                           0.70        10\n   macro avg       0.83      0.62      0.60        10\nweighted avg       0.80      0.70      0.64        10\n",
+            "best_threshold": 0.3,
+            "validation_f1_at_best_threshold": 0.0,
+            "calibration_method": "none",
+            "brier_score": 0.23467222222222225,
+            "log_loss": 0.6607789338886033,
+            "calibration_curve": {
+                "mean_predicted_value": [
+                    0.3433333333333333,
+                    0.445,
+                    0.6666666666666667
+                ],
+                "fraction_of_positives": [
+                    0.5,
+                    0.5,
+                    1.0
+                ]
+            }
+        }
+    ],
+    "features": [
+        "axe",
+        "month",
+        "year",
+        "quarter",
+        "month_sin",
+        "month_cos",
+        "lag_1",
+        "rolling_mean_3",
+        "nb_trains"
+    ],
+    "categorical_features": [
+        "axe"
+    ],
+    "numeric_features": [
+        "month",
+        "year",
+        "quarter",
+        "month_sin",
+        "month_cos",
+        "lag_1",
+        "rolling_mean_3",
+        "nb_trains"
+    ],
+    "split_strategy": "time_based_split",
+    "feature_importances": [
+        {
+            "feature": "nb_trains",
+            "importance_mean": 0.2571428571428571,
+            "importance_std": 0.0857142857142857
+        },
+        {
+            "feature": "axe",
+            "importance_mean": 0.22857142857142856,
+            "importance_std": 0.11428571428571428
+        },
+        {
+            "feature": "lag_1",
+            "importance_mean": 0.2,
+            "importance_std": 0.13093073414159542
+        },
+        {
+            "feature": "rolling_mean_3",
+            "importance_mean": 0.08571428571428572,
+            "importance_std": 0.13093073414159542
+        },
+        {
+            "feature": "month",
+            "importance_mean": 0.0,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "year",
+            "importance_mean": 0.0,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "quarter",
+            "importance_mean": 0.0,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "month_sin",
+            "importance_mean": 0.0,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "month_cos",
+            "importance_mean": 0.0,
+            "importance_std": 0.0
+        }
+    ]
+}

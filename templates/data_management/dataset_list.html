@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Datasets | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>Liste des datasets</h2>
+            <p>Consultez les datasets disponibles et ajoutez-en de nouveaux.</p>
+        </div>
+
+        <div class="section-actions">
+            <a href="{% url 'data_management:upload_dataset' %}" class="btn btn-primary">
+                + Téléverser un jeu de données
+            </a>
+
+            <form method="post" action="{% url 'data_management:reset_datasets' %}" onsubmit="return confirm('Cette action va supprimer les datasets importés. Voulez-vous continuer ?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    Réinitialiser
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if datasets %}
+        <div class="table-shell">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Fichier</th>
+                        <th>Date d'ajout</th>
+                        <th>Statut prétraitement</th>
+                        <th>Actif</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in datasets %}
+                    <tr>
+                        <td>{{ d.name }}</td>
+                        <td>{{ d.filename }}</td>
+                        <td>{{ d.uploaded_at|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <span class="status-pill">
+                                {{ d.preprocessing_status }}
+                            </span>
+                        </td>
+                        <td>{{ d.is_active|yesno:"Oui,Non" }}</td>
+                        <td>
+                            <a href="{% url 'data_management:dataset_detail' d.id %}" class="table-btn">
+                                Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Aucun dataset disponible</h3>
+            <p>Commencez par téléverser votre premier jeu de données CSV.</p>
+            <a href="{% url 'data_management:upload_dataset' %}" class="btn btn-primary">
+                Téléverser maintenant
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

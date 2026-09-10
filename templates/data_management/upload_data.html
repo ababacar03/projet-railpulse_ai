@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Téléverser un dataset | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card form-card">
+    <div class="section-heading">
+        <h2>Téléverser un jeu de données</h2>
+        <p>Ajoutez un fichier CSV pour l’analyse, le prétraitement et l’entraînement.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="pro-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Nom du jeu de données</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="form-error">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="form-error">{{ form.description.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.file.id_for_label }}">Fichier CSV</label>
+            {{ form.file }}
+            {% if form.file.errors %}
+                <div class="form-error">{{ form.file.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a href="{% url 'data_management:dataset_list' %}" class="btn btn-secondary">Retour</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

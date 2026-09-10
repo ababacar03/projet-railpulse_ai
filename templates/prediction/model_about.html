@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}À propos du modèle | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>À propos du modèle</h2>
+            <p>Résumé métier et technique du pipeline de Machine Learning utilisé dans PrédicRail IA.</p>
+        </div>
+        <div class="section-actions">
+            <a href="{% url 'prediction:model_evaluation' %}" class="btn btn-primary">Voir l’évaluation</a>
+            <a href="{% url 'prediction:prediction_home' %}" class="btn btn-secondary">Faire une prédiction</a>
+        </div>
+    </div>
+
+    {% if error_message %}
+        <div class="alert alert-error">
+            {{ error_message }}
+        </div>
+    {% else %}
+        <div class="double-card-grid">
+            <div class="section-block section-block-inner">
+                <div class="section-block-head">
+                    <h3>Vision générale</h3>
+                    <span class="soft-chip">Pipeline ML</span>
+                </div>
+
+                <div class="about-model-grid">
+                    <div class="about-stat-card">
+                        <p>Dataset utilisé</p>
+                        <h4>
+                            {% if evaluation_data and evaluation_data.dataset_used %}
+                                {{ evaluation_data.dataset_used }}
+                            {% else %}
+                                Non disponible
+                            {% endif %}
+                        </h4>
+                    </div>
+
+                    <div class="about-stat-card">
+                        <p>Meilleur classifieur</p>
+                        <h4>
+                            {% if evaluation_data and evaluation_data.best_classifier %}
+                                {{ evaluation_data.best_classifier }}
+                            {% else %}
+                                Non disponible
+                            {% endif %}
+                        </h4>
+                    </div>
+
+                    <div class="about-stat-card">
+                        <p>Nombre de variables</p>
+                        <h4>
+                            {% if evaluation_data and evaluation_data.features %}
+                                {{ evaluation_data.features|length }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </h4>
+                    </div>
+
+                    <div class="about-stat-card">
+                        <p>Type de sortie</p>
+                        <h4>Classification du risque</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block section-block-inner">
+                <div class="section-block-head">
+                    <h3>Lecture métier</h3>
+                    <span class="soft-chip">Interprétation</span>
+                </div>
+
+                <p class="muted-paragraph">
+                    Le modèle estime le risque de retard à partir de variables temporelles,
+                    opérationnelles et statistiques. L’objectif est de fournir une aide à la décision
+                    claire, rapide et exploitable dans un contexte ferroviaire réel.
+                </p>
+
+                <div class="feature-chip-wrap">
+                    <span class="feature-chip">Axe ferroviaire</span>
+                    <span class="feature-chip">Mois</span>
+                    <span class="feature-chip">Année</span>
+                    <span class="feature-chip">Trimestre</span>
+                    <span class="feature-chip">Lag 1</span>
+                    <span class="feature-chip">Moyenne glissante 3</span>
+                    <span class="feature-chip">Nombre de trains</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-block-head">
+                <h3>Fonctionnement du pipeline</h3>
+                <span class="soft-chip">Étapes</span>
+            </div>
+
+            <div class="pipeline-steps-grid">
+                <div class="pipeline-step-card">
+                    <div class="pipeline-step-index">1</div>
+                    <h4>Collecte des données</h4>
+                    <p>Importation de jeux de données ferroviaires structurés au format CSV.</p>
+                </div>
+
+                <div class="pipeline-step-card">
+                    <div class="pipeline-step-index">2</div>
+                    <h4>Prétraitement</h4>
+                    <p>Nettoyage, transformation, gestion des valeurs manquantes et préparation des variables.</p>
+                </div>
+
+                <div class="pipeline-step-card">
+                    <div class="pipeline-step-index">3</div>
+                    <h4>Entraînement</h4>
+                    <p>Comparaison de plusieurs modèles comme Random Forest, XGBoost, arbre de décision, régression logistique et linéaire.</p>
+                </div>
+
+                <div class="pipeline-step-card">
+                    <div class="pipeline-step-index">4</div>
+                    <h4>Évaluation</h4>
+                    <p>Analyse comparative via accuracy, recall, F1-score, ROC AUC, RMSE, MAE et R².</p>
+                </div>
+
+                <div class="pipeline-step-card">
+                    <div class="pipeline-step-index">5</div>
+                    <h4>Prédiction</h4>
+                    <p>Production d’un score exploitable avec probabilité, seuil de décision et interprétation locale.</p>
+                </div>
+
+                <div class="pipeline-step-card">
+                    <div class="pipeline-step-index">6</div>
+                    <h4>Visualisation</h4>
+                    <p>Affichage des résultats dans un dashboard et des tableaux d’évaluation lisibles.</p>
+                </div>
+            </div>
+        </div>
+
+        {% if evaluation_data %}
+            <div class="double-card-grid">
+                <div class="section-block section-block-inner">
+                    <div class="section-block-head">
+                        <h3>Meilleur modèle retenu</h3>
+                        <span class="soft-chip">Synthèse</span>
+                    </div>
+
+                    <div class="mini-stat-grid mini-stat-grid-light">
+                        <div class="mini-stat mini-stat-light">
+                            <span class="mini-label">Modèle</span>
+                            <strong>{{ evaluation_data.best_classifier|default:"-" }}</strong>
+                        </div>
+
+                        <div class="mini-stat mini-stat-light">
+                            <span class="mini-label">Accuracy</span>
+                            <strong>
+                                {% if evaluation_data.best_classifier_metrics and evaluation_data.best_classifier_metrics.accuracy is not None %}
+                                    {{ evaluation_data.best_classifier_metrics.accuracy|floatformat:4 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="mini-stat mini-stat-light">
+                            <span class="mini-label">Recall</span>
+                            <strong>
+                                {% if evaluation_data.best_classifier_metrics and evaluation_data.best_classifier_metrics.recall is not None %}
+                                    {{ evaluation_data.best_classifier_metrics.recall|floatformat:4 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="mini-stat mini-stat-light">
+                            <span class="mini-label">F1-score</span>
+                            <strong>
+                                {% if evaluation_data.best_classifier_metrics and evaluation_data.best_classifier_metrics.f1 is not None %}
+                                    {{ evaluation_data.best_classifier_metrics.f1|floatformat:4 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-block section-block-inner">
+                    <div class="section-block-head">
+                        <h3>Variables exploitées</h3>
+                        <span class="soft-chip">Features</span>
+                    </div>
+
+                    {% if evaluation_data.features %}
+                        <div class="feature-chip-wrap">
+                            {% for feature in evaluation_data.features %}
+                                <span class="feature-chip">{{ feature }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="muted-paragraph">Aucune liste de variables disponible.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if evaluation_data.classification_results %}
+                <div class="section-block">
+                    <div class="section-block-head">
+                        <h3>Comparaison des classifieurs</h3>
+                        <span class="soft-chip">Résumé</span>
+                    </div>
+
+                    <div class="table-shell">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Modèle</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1-score</th>
+                                    <th>ROC AUC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in evaluation_data.classification_results %}
+                                    <tr>
+                                        <td>{{ item.model_name }}</td>
+                                        <td>{{ item.accuracy|floatformat:4 }}</td>
+                                        <td>{{ item.precision|floatformat:4 }}</td>
+                                        <td>{{ item.recall|floatformat:4 }}</td>
+                                        <td>{{ item.f1|floatformat:4 }}</td>
+                                        <td>
+                                            {% if item.roc_auc is not None %}
+                                                {{ item.roc_auc|floatformat:4 }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <h3>Aucune information détaillée disponible</h3>
+                <p>Lance l’entraînement comparatif pour alimenter cette page automatiquement.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

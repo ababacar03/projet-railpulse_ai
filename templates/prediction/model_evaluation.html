@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+
+{% block title %}Évaluation | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>Évaluation comparative des modèles</h2>
+            <p>Analyse premium des performances de classification, régression et importance des variables.</p>
+        </div>
+        <div class="section-actions">
+            <a href="{% url 'prediction:model_about' %}" class="btn btn-secondary">À propos du modèle</a>
+            <a href="{% url 'prediction:prediction_home' %}" class="btn btn-primary">Tester une prédiction</a>
+        </div>
+    </div>
+
+    {% if error_message %}
+        <div class="alert alert-error">
+            {{ error_message }}
+        </div>
+    {% elif evaluation_data %}
+        <div class="evaluation-top-grid">
+            <div class="glass-panel">
+                <p class="panel-kicker">Vue d’ensemble</p>
+                <h3>Informations générales</h3>
+                <div class="metric-list">
+                    <div class="metric-item">
+                        <span>Dataset utilisé</span>
+                        <strong>{{ evaluation_data.dataset_used }}</strong>
+                    </div>
+                    <div class="metric-item">
+                        <span>Meilleur classifieur</span>
+                        <strong>{{ evaluation_data.best_classifier }}</strong>
+                    </div>
+                    <div class="metric-item">
+                        <span>Nombre de variables</span>
+                        <strong>{{ evaluation_data.features|length }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel glass-panel-dark">
+                <p class="panel-kicker">Meilleur modèle</p>
+                <h3>Performances de classification</h3>
+                <div class="metric-grid-dark">
+                    <div class="dark-metric">
+                        <span>Accuracy</span>
+                        <strong>{{ evaluation_data.best_classifier_metrics.accuracy|floatformat:4 }}</strong>
+                    </div>
+                    <div class="dark-metric">
+                        <span>Precision</span>
+                        <strong>{{ evaluation_data.best_classifier_metrics.precision|floatformat:4 }}</strong>
+                    </div>
+                    <div class="dark-metric">
+                        <span>Recall</span>
+                        <strong>{{ evaluation_data.best_classifier_metrics.recall|floatformat:4 }}</strong>
+                    </div>
+                    <div class="dark-metric">
+                        <span>F1-score</span>
+                        <strong>{{ evaluation_data.best_classifier_metrics.f1|floatformat:4 }}</strong>
+                    </div>
+                    <div class="dark-metric">
+                        <span>ROC AUC</span>
+                        <strong>
+                            {% if evaluation_data.best_classifier_metrics.roc_auc is not None %}
+                                {{ evaluation_data.best_classifier_metrics.roc_auc|floatformat:4 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </strong>
+                    </div>
+                    <div class="dark-metric">
+                        <span>Seuil optimisé</span>
+                        <strong>
+                            {% if evaluation_data.best_classifier_metrics.best_threshold is not None %}
+                                {{ evaluation_data.best_classifier_metrics.best_threshold|floatformat:2 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid-pro" style="margin-top: 26px;">
+            <div class="chart-card-pro">
+                <div class="card-head">
+                    <div>
+                        <h3>Comparaison des modèles de classification</h3>
+                        <p>Lecture visuelle des scores F1</p>
+                    </div>
+                </div>
+                <canvas id="classificationChart"></canvas>
+            </div>
+
+            <div class="chart-card-pro">
+                <div class="card-head">
+                    <div>
+                        <h3>Comparaison des modèles de régression</h3>
+                        <p>Lecture visuelle des R²</p>
+                    </div>
+                </div>
+                <canvas id="regressionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="analysis-section pro-section">
+            <div class="card-head">
+                <div>
+                    <h3>Comparaison des modèles de classification</h3>
+                    <p>Accuracy, précision, rappel, F1, ROC AUC et seuil</p>
+                </div>
+            </div>
+
+            <div class="table-shell">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Modèle</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1</th>
+                            <th>ROC AUC</th>
+                            <th>Seuil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in evaluation_data.classification_results %}
+                            <tr>
+                                <td>{{ item.model_name }}</td>
+                                <td>{{ item.accuracy|floatformat:4 }}</td>
+                                <td>{{ item.precision|floatformat:4 }}</td>
+                                <td>{{ item.recall|floatformat:4 }}</td>
+                                <td>{{ item.f1|floatformat:4 }}</td>
+                                <td>
+                                    {% if item.roc_auc is not None %}
+                                        {{ item.roc_auc|floatformat:4 }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.best_threshold is not None %}
+                                        {{ item.best_threshold|floatformat:2 }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analysis-section pro-section">
+            <div class="card-head">
+                <div>
+                    <h3>Matrice de confusion du meilleur classifieur</h3>
+                    <p>Lecture des prédictions correctes et incorrectes</p>
+                </div>
+            </div>
+
+            <div class="confusion-grid">
+                <div class="confusion-box">
+                    <span>Réel 0 / Prédit 0</span>
+                    <strong>{{ evaluation_data.best_classifier_metrics.confusion_matrix.0.0 }}</strong>
+                </div>
+                <div class="confusion-box">
+                    <span>Réel 0 / Prédit 1</span>
+                    <strong>{{ evaluation_data.best_classifier_metrics.confusion_matrix.0.1 }}</strong>
+                </div>
+                <div class="confusion-box">
+                    <span>Réel 1 / Prédit 0</span>
+                    <strong>{{ evaluation_data.best_classifier_metrics.confusion_matrix.1.0 }}</strong>
+                </div>
+                <div class="confusion-box">
+                    <span>Réel 1 / Prédit 1</span>
+                    <strong>{{ evaluation_data.best_classifier_metrics.confusion_matrix.1.1 }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="analysis-section pro-section">
+            <div class="card-head">
+                <div>
+                    <h3>Comparaison des modèles de régression</h3>
+                    <p>MAE, RMSE et coefficient de détermination R²</p>
+                </div>
+            </div>
+
+            <div class="table-shell">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Modèle</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>R²</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in evaluation_data.regression_results %}
+                            <tr>
+                                <td>{{ item.model_name }}</td>
+                                <td>{{ item.mae|floatformat:4 }}</td>
+                                <td>{{ item.rmse|floatformat:4 }}</td>
+                                <td>{{ item.r2|floatformat:4 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analysis-section pro-section">
+            <div class="card-head">
+                <div>
+                    <h3>Importance des variables</h3>
+                    <p>Variables les plus contributives dans l’apprentissage</p>
+                </div>
+            </div>
+
+            {% if evaluation_data.feature_importances %}
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                <th>Importance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in evaluation_data.feature_importances %}
+                                <tr>
+                                    <td>{{ item.feature }}</td>
+                                    <td>{{ item.importance_mean|floatformat:4 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Aucune importance disponible.</p>
+            {% endif %}
+        </div>
+
+        <div class="analysis-section pro-section">
+            <div class="card-head">
+                <div>
+                    <h3>Matrice de corrélation</h3>
+                    <p>Relations entre les variables du dataset</p>
+                </div>
+            </div>
+
+            {% if correlation_rows %}
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                {% for header in correlation_headers %}
+                                    <th>{{ header }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in correlation_rows %}
+                                <tr>
+                                    <th>{{ row.row_label }}</th>
+                                    {% for value in row.values %}
+                                        <td>
+                                            <span class="corr-badge
+                                                {% if value >= 0.6 %}corr-strong-pos
+                                                {% elif value >= 0.2 %}corr-mid-pos
+                                                {% elif value <= -0.6 %}corr-strong-neg
+                                                {% elif value <= -0.2 %}corr-mid-neg
+                                                {% else %}corr-neutral{% endif %}">
+                                                {{ value|floatformat:3 }}
+                                            </span>
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Aucune matrice de corrélation disponible.</p>
+            {% endif %}
+        </div>
+
+        <div class="analysis-section pro-section">
+            <div class="card-head">
+                <div>
+                    <h3>Rapport de classification</h3>
+                    <p>Synthèse textuelle du meilleur modèle</p>
+                </div>
+            </div>
+            <pre class="report-box">{{ evaluation_data.best_classifier_metrics.classification_report }}</pre>
+        </div>
+    {% endif %}
+</section>
+
+{% if evaluation_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const classificationModels = [
+        {% for item in evaluation_data.classification_results %}
+            "{{ item.model_name|escapejs }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const classificationF1 = [
+        {% for item in evaluation_data.classification_results %}
+            {{ item.f1|default:0 }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const regressionModels = [
+        {% for item in evaluation_data.regression_results %}
+            "{{ item.model_name|escapejs }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const regressionR2 = [
+        {% for item in evaluation_data.regression_results %}
+            {{ item.r2|default:0 }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const classificationCtx = document.getElementById('classificationChart');
+    if (classificationCtx) {
+        new Chart(classificationCtx, {
+            type: 'bar',
+            data: {
+                labels: classificationModels,
+                datasets: [{
+                    label: 'F1-score',
+                    data: classificationF1,
+                    backgroundColor: 'rgba(59, 91, 253, 0.85)',
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#0f172a',
+                            font: { weight: '700' }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#64748b' },
+                        grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#64748b' },
+                        grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                    }
+                }
+            }
+        });
+    }
+
+    const regressionCtx = document.getElementById('regressionChart');
+    if (regressionCtx) {
+        new Chart(regressionCtx, {
+            type: 'bar',
+            data: {
+                labels: regressionModels,
+                datasets: [{
+                    label: 'R²',
+                    data: regressionR2,
+                    backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#0f172a',
+                            font: { weight: '700' }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#64748b' },
+                        grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                    },
+                    y: {
+                        ticks: { color: '#64748b' },
+                        grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endif %}
+{% endblock %}

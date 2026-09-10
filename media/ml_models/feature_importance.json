@@ -1,0 +1,47 @@
+[
+    {
+        "feature": "nb_trains",
+        "importance_mean": 0.2571428571428571,
+        "importance_std": 0.0857142857142857
+    },
+    {
+        "feature": "axe",
+        "importance_mean": 0.22857142857142856,
+        "importance_std": 0.11428571428571428
+    },
+    {
+        "feature": "lag_1",
+        "importance_mean": 0.2,
+        "importance_std": 0.13093073414159542
+    },
+    {
+        "feature": "rolling_mean_3",
+        "importance_mean": 0.08571428571428572,
+        "importance_std": 0.13093073414159542
+    },
+    {
+        "feature": "month",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+    },
+    {
+        "feature": "year",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+    },
+    {
+        "feature": "quarter",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+    },
+    {
+        "feature": "month_sin",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+    },
+    {
+        "feature": "month_cos",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+    }
+]

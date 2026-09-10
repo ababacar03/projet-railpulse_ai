@@ -1,0 +1,7 @@
+date,axe,taux_regularite,nb_trains,nb_trains_en_retard
+2024-01-01,Paris-Lyon,0.91,120,11
+2024-02-01,Paris-Lyon,0.87,118,15
+2024-03-01,Paris-Lyon,0.89,121,13
+2024-01-01,Paris-Lille,0.94,95,6
+2024-02-01,Paris-Lille,0.92,97,8
+2024-03-01,Paris-Lille,0.88,96,12

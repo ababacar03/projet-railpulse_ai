@@ -1,0 +1,4 @@
+ligne,mois,annee,regularite_mois_precedent,moyenne_regularite_3_mois,nombre_trains
+Paris - Lyon,7,2026,91,89,140
+Lille - Paris,8,2026,0.94,0.92,125
+Bordeaux - Toulouse,9,2026,87,90,

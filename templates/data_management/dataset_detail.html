@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load data_tags %}
+
+{% block title %}Détail du dataset | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>Détail du dataset</h2>
+            <p>Vue complète du fichier importé, de sa structure et de son état de prétraitement.</p>
+        </div>
+
+        <div class="section-actions">
+            <a href="{% url 'data_management:dataset_list' %}" class="btn btn-secondary">Retour à la liste</a>
+
+            {% if dataset.preprocessing_status != 'processed' %}
+                <form method="post" action="{% url 'data_management:preprocess_dataset' dataset.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Lancer le prétraitement</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stats-section stats-section-4">
+        <div class="stat-card">
+            <p>Nom</p>
+            <h3 class="small-kpi">{{ dataset.name }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Statut</p>
+            <h3 class="small-kpi">{{ dataset.preprocessing_status }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Actif</p>
+            <h3>{{ dataset.is_active|yesno:"Oui,Non" }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Nombre de lignes</p>
+            <h3>{{ row_count }}</h3>
+        </div>
+    </div>
+
+    <div class="double-card-grid">
+        <div class="section-block section-block-inner">
+            <div class="section-block-head">
+                <h3>Informations générales</h3>
+                <span class="soft-chip">Métadonnées</span>
+            </div>
+
+            <div class="meta-info-grid">
+                <div class="meta-line">
+                    <span>Nom du fichier</span>
+                    <strong>{{ dataset.filename }}</strong>
+                </div>
+                <div class="meta-line">
+                    <span>Date d’ajout</span>
+                    <strong>{{ dataset.uploaded_at|date:"d/m/Y H:i" }}</strong>
+                </div>
+                <div class="meta-line">
+                    <span>Description</span>
+                    <strong>{{ dataset.description|default:"-" }}</strong>
+                </div>
+                <div class="meta-line">
+                    <span>Colonne cible</span>
+                    <strong>{{ dataset.target_column|default:"-" }}</strong>
+                </div>
+                <div class="meta-line">
+                    <span>Variables retenues</span>
+                    <strong>{{ dataset.feature_columns|default:"-" }}</strong>
+                </div>
+                <div class="meta-line">
+                    <span>Fichier prétraité</span>
+                    <strong>
+                        {% if dataset.processed_file %}
+                            Disponible
+                        {% else %}
+                            Non disponible
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-block section-block-inner">
+            <div class="section-block-head">
+                <h3>Lecture rapide</h3>
+                <span class="soft-chip">Analyse</span>
+            </div>
+
+            <p class="muted-paragraph">
+                Cette page permet d’inspecter rapidement la qualité du dataset,
+                ses colonnes, les valeurs manquantes, les statistiques numériques
+                ainsi que l’aperçu du fichier après prétraitement.
+            </p>
+
+            {% if columns %}
+                <div class="feature-chip-wrap">
+                    {% for col in columns %}
+                        <span class="feature-chip">{{ col }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted-paragraph">Aucune colonne détectée.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if error_message %}
+        <div class="alert alert-error">
+            {{ error_message }}
+        </div>
+    {% else %}
+        <div class="section-block">
+            <div class="section-block-head">
+                <h3>Aperçu du fichier source</h3>
+                <span class="soft-chip">10 premières lignes</span>
+            </div>
+
+            {% if preview_rows %}
+                <div class="table-shell">
+                    <table class="modern-table modern-table-small">
+                        <thead>
+                            <tr>
+                                {% for column in columns %}
+                                    <th>{{ column }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in preview_rows %}
+                                <tr>
+                                    {% for column in columns %}
+                                        <td>{{ row|get_item:column }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>Aucun aperçu disponible</h3>
+                    <p>Le fichier n’a pas pu être analysé ou ne contient aucune ligne exploitable.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="section-block">
+            <div class="section-block-head">
+                <h3>Profil des colonnes</h3>
+                <span class="soft-chip">Structure des données</span>
+            </div>
+
+            {% if column_profiles %}
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Colonne</th>
+                                <th>Type</th>
+                                <th>Valeurs manquantes</th>
+                                <th>% manquant</th>
+                                <th>Valeurs uniques</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in column_profiles %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.dtype }}</td>
+                                    <td>{{ item.missing_count }}</td>
+                                    <td>{{ item.missing_ratio }}%</td>
+                                    <td>{{ item.unique_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted-paragraph">Aucun profil de colonnes disponible.</p>
+            {% endif %}
+        </div>
+
+        <div class="section-block">
+            <div class="section-block-head">
+                <h3>Statistiques numériques</h3>
+                <span class="soft-chip">Descriptif</span>
+            </div>
+
+            {% if numeric_stats %}
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                <th>Count</th>
+                                <th>Moyenne</th>
+                                <th>Écart-type</th>
+                                <th>Min</th>
+                                <th>Q1</th>
+                                <th>Médiane</th>
+                                <th>Q3</th>
+                                <th>Max</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in numeric_stats %}
+                                <tr>
+                                    <td>{{ item.column }}</td>
+                                    <td>{{ item.count_value|floatformat:2 }}</td>
+                                    <td>{{ item.mean_value|floatformat:4 }}</td>
+                                    <td>{{ item.std_value|floatformat:4 }}</td>
+                                    <td>{{ item.min_value|floatformat:4 }}</td>
+                                    <td>{{ item.q1_value|floatformat:4 }}</td>
+                                    <td>{{ item.median_value|floatformat:4 }}</td>
+                                    <td>{{ item.q3_value|floatformat:4 }}</td>
+                                    <td>{{ item.max_value|floatformat:4 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted-paragraph">Aucune statistique numérique disponible.</p>
+            {% endif %}
+        </div>
+
+        <div class="section-block">
+            <div class="section-block-head">
+                <h3>Aperçu du fichier prétraité</h3>
+                <span class="soft-chip">Après préparation</span>
+            </div>
+
+            {% if processed_preview_rows %}
+                <div class="table-shell">
+                    <table class="modern-table modern-table-small">
+                        <thead>
+                            <tr>
+                                {% for column in processed_columns %}
+                                    <th>{{ column }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in processed_preview_rows %}
+                                <tr>
+                                    {% for column in processed_columns %}
+                                        <td>{{ row|get_item:column }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>Pas encore de fichier prétraité</h3>
+                    <p>Lance le prétraitement pour générer une version prête pour le Machine Learning.</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

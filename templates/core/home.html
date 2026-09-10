@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-card ultra-hero-card">
+        <div class="hero-left">
+            <span class="hero-badge">Prévision des retards ferroviaires</span>
+
+            <h2>Anticipez les retards avant qu'ils ne surviennent</h2>
+
+            <p>
+                PrédicRail IA vous aide à estimer simplement le risque de retard
+                d'un train. Importez vos données, lancez une prédiction et consultez
+                les résultats depuis une interface claire.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'prediction:prediction_home' %}" class="btn btn-primary">
+                    Faire une prédiction
+                </a>
+
+                <a href="{% url 'dashboard:dashboard_home' %}" class="btn btn-secondary">
+                    Voir les résultats
+                </a>
+            </div>
+
+            <div class="hero-mini-highlights">
+                <div class="hero-highlight-card">
+                    <strong>Importer vos données</strong>
+                    <span>Ajoutez facilement un fichier ferroviaire.</span>
+                </div>
+
+                <div class="hero-highlight-card">
+                    <strong>Estimer le risque</strong>
+                    <span>Obtenez une prévision en quelques instants.</span>
+                </div>
+
+                <div class="hero-highlight-card">
+                    <strong>Comprendre les résultats</strong>
+                    <span>Consultez des indicateurs simples et utiles.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="hero-visual-card">
+                <div class="hero-visual-top">
+                    <span class="signal-dot dot-blue"></span>
+                    <span class="signal-dot dot-green"></span>
+                    <span class="signal-dot dot-purple"></span>
+                </div>
+
+                <div class="hero-metric-stack">
+                    <div class="hero-metric-box">
+                        <p>Prévisions réalisées</p>
+                        <h3 class="count-up">{{ total_predictions }}</h3>
+                    </div>
+
+                    <div class="hero-metric-box">
+                        <p>Risque élevé</p>
+                        <h3 class="count-up">{{ high_risk_count }}</h3>
+                    </div>
+
+                    <div class="hero-metric-box">
+                        <p>Risque faible</p>
+                        <h3 class="count-up">{{ low_risk_count }}</h3>
+                    </div>
+                </div>
+
+                <div class="hero-wave" aria-hidden="true">
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                    <div class="hero-wave-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="section-heading">
+        <div>
+            <h2>Comment utiliser la plateforme ?</h2>
+            <p>Trois étapes suffisent pour obtenir et consulter une prévision.</p>
+        </div>
+    </div>
+
+    <div class="triple-showcase-grid">
+        <div class="showcase-box">
+            <span class="showcase-chip">Étape 1</span>
+            <h3>Importer un fichier</h3>
+            <p>
+                Ajoutez un fichier CSV contenant les informations
+                ferroviaires à analyser.
+            </p>
+        </div>
+
+        <div class="showcase-box">
+            <span class="showcase-chip">Étape 2</span>
+            <h3>Lancer une prédiction</h3>
+            <p>
+                Sélectionnez vos données puis laissez l'application
+                estimer le niveau de risque.
+            </p>
+        </div>
+
+        <div class="showcase-box">
+            <span class="showcase-chip">Étape 3</span>
+            <h3>Consulter les résultats</h3>
+            <p>
+                Retrouvez les prévisions, les niveaux de risque
+                et l'historique dans le tableau de bord.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="feature-grid feature-grid-3">
+    <div class="feature-card premium-feature-card">
+        <div class="feature-icon-badge">✓</div>
+        <h3>Simple à utiliser</h3>
+        <p>
+            Les principales actions sont accessibles directement,
+            sans connaissance technique particulière.
+        </p>
+    </div>
+
+    <div class="feature-card premium-feature-card">
+        <div class="feature-icon-badge">⚡</div>
+        <h3>Rapide</h3>
+        <p>
+            Lancez une analyse et obtenez une estimation
+            du risque de retard en quelques instants.
+        </p>
+    </div>
+
+    <div class="feature-card premium-feature-card">
+        <div class="feature-icon-badge">↗</div>
+        <h3>Utile pour décider</h3>
+        <p>
+            Les résultats sont présentés de façon claire
+            afin de faciliter le suivi et la prise de décision.
+        </p>
+    </div>
+</section>
+{% endblock %}

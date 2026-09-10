@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>Dashboard décisionnel</h2>
+            <p>Vue de synthèse des prédictions de risque de retard ferroviaire.</p>
+        </div>
+        <div class="section-actions">
+            <a href="{% url 'prediction:prediction_home' %}" class="btn btn-primary">Nouvelle prédiction</a>
+            <a href="{% url 'prediction:prediction_history' %}" class="btn btn-secondary">Voir l’historique</a>
+        </div>
+    </div>
+
+    <div class="stats-section stats-section-4">
+        <div class="stat-card">
+            <p>Total des prédictions</p>
+            <h3>{{ total_predictions }}</h3>
+        </div>
+        <div class="stat-card">
+            <p>Risques élevés</p>
+            <h3>{{ high_risk_count }}</h3>
+        </div>
+        <div class="stat-card">
+            <p>Risques faibles</p>
+            <h3>{{ low_risk_count }}</h3>
+        </div>
+        <div class="stat-card">
+            <p>Taux de risque élevé</p>
+            <h3>{{ high_risk_rate }}%</h3>
+        </div>
+    </div>
+
+    <div class="dashboard-chart-grid">
+        <div class="chart-pro-card">
+            <div class="chart-card-head">
+                <h3>Évolution des prédictions</h3>
+                <span class="soft-chip">Par jour</span>
+            </div>
+            <div class="chart-canvas-wrap">
+                <canvas id="predictionsByDayChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-pro-card">
+            <div class="chart-card-head">
+                <h3>Répartition des risques</h3>
+                <span class="soft-chip">Faible vs élevé</span>
+            </div>
+            <div class="chart-canvas-wrap chart-canvas-wrap-donut">
+                <canvas id="riskDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="insight-grid">
+        <div class="insight-card dark-insight">
+            <p class="insight-label">Probabilité moyenne</p>
+            <h3>
+                {% if avg_probability is not None %}
+                    {{ avg_probability|floatformat:3 }}
+                {% else %}
+                    -
+                {% endif %}
+            </h3>
+            <span class="insight-subtext">Moyenne des probabilités enregistrées</span>
+        </div>
+
+        <div class="insight-card">
+            <p class="insight-label">Lecture métier</p>
+            <div class="insight-list">
+                <div class="insight-line">
+                    <span>Risque élevé</span>
+                    <strong>{{ high_risk_count }}</strong>
+                </div>
+                <div class="insight-line">
+                    <span>Risque faible</span>
+                    <strong>{{ low_risk_count }}</strong>
+                </div>
+                <div class="insight-line">
+                    <span>Total</span>
+                    <strong>{{ total_predictions }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-block">
+        <div class="section-block-head">
+            <h3>Dernières prédictions enregistrées</h3>
+            <span class="soft-chip">10 dernières lignes</span>
+        </div>
+
+        {% if latest_predictions %}
+            <div class="table-shell">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Axe</th>
+                            <th>Mois</th>
+                            <th>Année</th>
+                            <th>Trimestre</th>
+                            <th>Lag 1</th>
+                            <th>Moy. glissante 3</th>
+                            <th>Nb trains</th>
+                            <th>Nb trains en retard</th>
+                            <th>Résultat</th>
+                            <th>Probabilité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in latest_predictions %}
+                            <tr>
+                                <td>{{ item.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>{{ item.axe|default:"-" }}</td>
+                                <td>{{ item.month }}</td>
+                                <td>{{ item.year }}</td>
+                                <td>{{ item.quarter }}</td>
+                                <td>{{ item.lag_1|floatformat:3 }}</td>
+                                <td>{{ item.rolling_mean_3|floatformat:3 }}</td>
+                                <td>{{ item.nb_trains|default:"-" }}</td>
+                                <td>{{ item.nb_trains_en_retard|default:"-" }}</td>
+                                <td>
+                                    {% if item.prediction == 1 %}
+                                        <span class="status-pill status-danger">Risque élevé</span>
+                                    {% else %}
+                                        <span class="status-pill status-success">Risque faible</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.probability is not None %}
+                                        {{ item.probability|floatformat:3 }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>Aucune donnée disponible</h3>
+                <p>Fais quelques prédictions pour alimenter le dashboard.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartDates = JSON.parse('{{ chart_dates_json|escapejs }}');
+    const chartTotals = JSON.parse('{{ chart_totals_json|escapejs }}');
+    const riskLabels = JSON.parse('{{ risk_distribution_labels_json|escapejs }}');
+    const riskValues = JSON.parse('{{ risk_distribution_values_json|escapejs }}');
+
+    const commonGridColor = 'rgba(148, 163, 184, 0.18)';
+    const commonBorderColor = '#3b5bfd';
+
+    const predictionsByDayCtx = document.getElementById('predictionsByDayChart');
+    if (predictionsByDayCtx) {
+        new Chart(predictionsByDayCtx, {
+            type: 'line',
+            data: {
+                labels: chartDates,
+                datasets: [{
+                    label: 'Nombre de prédictions',
+                    data: chartTotals,
+                    borderColor: commonBorderColor,
+                    backgroundColor: 'rgba(59, 91, 253, 0.12)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    pointHoverRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: commonGridColor
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    const riskDistributionCtx = document.getElementById('riskDistributionChart');
+    if (riskDistributionCtx) {
+        new Chart(riskDistributionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: riskLabels,
+                datasets: [{
+                    data: riskValues,
+                    backgroundColor: ['#16a34a', '#dc2626'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load data_tags %}
+
+{% block title %}Prévoir un retard | PrédicRail IA{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <h2>Prévoir un risque de retard</h2>
+            <p>
+                Saisissez quelques informations ou importez un fichier CSV simple.
+            </p>
+        </div>
+        <div class="section-actions">
+            <a href="{% url 'prediction:prediction_history' %}" class="btn btn-secondary">
+                Voir l'historique
+            </a>
+        </div>
+    </div>
+
+    <div class="double-card-grid">
+        <div class="section-block section-block-inner">
+            <div class="section-block-head">
+                <div>
+                    <h3>Une seule prévision</h3>
+                    <p class="muted-paragraph">Remplissez les informations du trajet.</p>
+                </div>
+                <span class="soft-chip">Saisie simple</span>
+            </div>
+
+            <form method="post" class="pro-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="manual_predict">
+
+                <div class="form-grid-pro">
+                    {% for field in manual_form %}
+                        <div class="form-group {% if field.name == 'nb_trains' %}form-group-full{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <small class="field-help">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="form-error">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        Obtenir la prévision
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="section-block section-block-inner">
+            <div class="section-block-head">
+                <div>
+                    <h3>Analyser plusieurs trajets</h3>
+                    <p class="muted-paragraph">Importez un fichier CSV contenant une ligne par trajet.</p>
+                </div>
+                <span class="soft-chip">Fichier CSV</span>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="pro-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="batch_predict">
+
+                <div class="form-group">
+                    <label for="{{ batch_form.dataset_file.id_for_label }}">
+                        {{ batch_form.dataset_file.label }}
+                    </label>
+                    {{ batch_form.dataset_file }}
+                    {% if batch_form.dataset_file.help_text %}
+                        <small class="field-help">{{ batch_form.dataset_file.help_text }}</small>
+                    {% endif %}
+                    {% if batch_form.dataset_file.errors %}
+                        <div class="form-error">{{ batch_form.dataset_file.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="csv-guide-card">
+                    <h4>Le fichier doit contenir seulement 5 colonnes</h4>
+                    <div class="feature-chip-wrap">
+                        {% for column in simple_csv_columns %}
+                            <span class="feature-chip">{{ column }}</span>
+                        {% endfor %}
+                    </div>
+                    <p class="muted-paragraph">
+                        La colonne <strong>nombre_trains</strong> peut être ajoutée,
+                        mais elle reste facultative. Le trimestre est calculé automatiquement.
+                    </p>
+                    <a href="{{ sample_csv_url }}" class="simple-download-link" download>
+                        Télécharger un modèle CSV prêt à remplir
+                    </a>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        Analyser le fichier
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% if manual_result %}
+<section class="content-card prediction-result-card friendly-result-card">
+    <div class="friendly-result-header">
+        <div>
+            <p class="result-eyebrow">Résultat de la prévision</p>
+            <h2>{{ manual_result.friendly_title }}</h2>
+            <p>{{ manual_result.friendly_summary }}</p>
+        </div>
+
+        {% if manual_result.prediction == 1 %}
+            <span class="status-pill status-danger status-pill-large">Risque élevé</span>
+        {% else %}
+            <span class="status-pill status-success status-pill-large">Risque faible</span>
+        {% endif %}
+    </div>
+
+    <div class="friendly-result-grid">
+        <div class="risk-score-card">
+            <p>Probabilité estimée de retard</p>
+            <strong>
+                {% if manual_result.risk_percent is not None %}
+                    {{ manual_result.risk_percent }} %
+                {% else %}
+                    Non disponible
+                {% endif %}
+            </strong>
+            <div class="risk-progress" aria-hidden="true">
+                <span style="width: {{ manual_result.risk_percent|default:0 }}%;"></span>
+            </div>
+            <small>
+                Plus ce pourcentage est élevé, plus le risque de retard est important.
+            </small>
+        </div>
+
+        <div class="recommendation-card">
+            <p>Conseil</p>
+            <h3>{{ manual_result.recommendation }}</h3>
+        </div>
+    </div>
+
+    {% if manual_result.friendly_factors %}
+        <div class="friendly-factors">
+            <div class="section-block-head">
+                <div>
+                    <h3>Ce qui a le plus influencé le résultat</h3>
+                    <p class="muted-paragraph">
+                        Une explication simplifiée des principaux éléments pris en compte.
+                    </p>
+                </div>
+            </div>
+
+            <div class="friendly-factor-grid">
+                {% for item in manual_result.friendly_factors %}
+                    <div class="friendly-factor-card">
+                        <strong>{{ item.label }}</strong>
+                        <span class="factor-direction factor-{{ item.direction }}">
+                            {{ item.direction|capfirst }} le risque
+                        </span>
+                        <small>Influence {{ item.impact }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <details class="technical-details">
+        <summary>Afficher les détails techniques</summary>
+        <div class="technical-details-grid">
+            <p>
+                <strong>Score interne :</strong>
+                {{ manual_result.probability|floatformat:3 }}
+            </p>
+            <p>
+                <strong>Seuil de décision :</strong>
+                {{ manual_result.threshold_used|floatformat:2 }}
+            </p>
+            <p>
+                <strong>Méthode :</strong>
+                {{ manual_result.calibration_method|default:"Non précisée" }}
+            </p>
+        </div>
+    </details>
+</section>
+{% endif %}
+
+{% if batch_result %}
+<section class="content-card">
+    <div class="section-top">
+        <div>
+            <p class="result-eyebrow">Analyse terminée</p>
+            <h2>{{ batch_result.total_rows }} trajet(s) analysé(s)</h2>
+            <p>Les résultats ont été enregistrés dans l'historique.</p>
+        </div>
+        <div class="section-actions">
+            <a href="{{ batch_result.download_url }}" class="btn btn-primary">
+                Télécharger les résultats
+            </a>
+        </div>
+    </div>
+
+    <div class="batch-summary-grid">
+        <div class="metric-glass-card">
+            <p>Risque élevé</p>
+            <h3>{{ batch_result.high_risk_count }}</h3>
+        </div>
+        <div class="metric-glass-card">
+            <p>Risque faible</p>
+            <h3>{{ batch_result.low_risk_count }}</h3>
+        </div>
+        <div class="metric-glass-card">
+            <p>Total analysé</p>
+            <h3>{{ batch_result.total_rows }}</h3>
+        </div>
+    </div>
+
+    <div class="section-block">
+        <div class="section-block-head">
+            <div>
+                <h3>Aperçu des résultats</h3>
+                <p class="muted-paragraph">Les 20 premières lignes sont affichées.</p>
+            </div>
+        </div>
+
+        <div class="table-shell">
+            <table class="modern-table modern-table-small">
+                <thead>
+                    <tr>
+                        {% for column in batch_result.preview_columns %}
+                            <th>{{ column|capfirst }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in batch_result.preview_rows %}
+                        <tr>
+                            {% for column in batch_result.preview_columns %}
+                                <td>{{ row|get_item:column|default:"" }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

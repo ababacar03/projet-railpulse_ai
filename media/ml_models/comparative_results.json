@@ -1,0 +1,266 @@
+{
+    "dataset_used": "régularité_mensuelle_sncf_enrichie_processed.csv",
+    "features": [
+        "axe",
+        "month",
+        "year",
+        "quarter",
+        "month_sin",
+        "month_cos",
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "rolling_mean_3",
+        "rolling_std_3",
+        "rolling_mean_6",
+        "trend_3",
+        "nb_trains",
+        "nb_trains_lag_1",
+        "nb_trains_rolling_mean_3"
+    ],
+    "classification_results": [
+        {
+            "model_name": "logistic_regression",
+            "accuracy": 0.3333333333333333,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.25,
+            "best_threshold": 0.3,
+            "validation_f1_at_best_threshold": 0.5,
+            "confusion_matrix": [
+                [
+                    3,
+                    1
+                ],
+                [
+                    5,
+                    0
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       0.38      0.75      0.50         4\n           1       0.00      0.00      0.00         5\n\n    accuracy                           0.33         9\n   macro avg       0.19      0.38      0.25         9\nweighted avg       0.17      0.33      0.22         9\n"
+        },
+        {
+            "model_name": "decision_tree_classifier",
+            "accuracy": 0.5555555555555556,
+            "precision": 0.5555555555555556,
+            "recall": 1.0,
+            "f1": 0.7142857142857143,
+            "roc_auc": 0.5,
+            "best_threshold": 0.3,
+            "validation_f1_at_best_threshold": 0.4444444444444444,
+            "confusion_matrix": [
+                [
+                    0,
+                    4
+                ],
+                [
+                    0,
+                    5
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       0.00      0.00      0.00         4\n           1       0.56      1.00      0.71         5\n\n    accuracy                           0.56         9\n   macro avg       0.28      0.50      0.36         9\nweighted avg       0.31      0.56      0.40         9\n"
+        },
+        {
+            "model_name": "random_forest_classifier",
+            "accuracy": 0.7777777777777778,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "f1": 0.8333333333333334,
+            "roc_auc": 0.65,
+            "best_threshold": 0.5,
+            "validation_f1_at_best_threshold": 0.5,
+            "confusion_matrix": [
+                [
+                    2,
+                    2
+                ],
+                [
+                    0,
+                    5
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      0.50      0.67         4\n           1       0.71      1.00      0.83         5\n\n    accuracy                           0.78         9\n   macro avg       0.86      0.75      0.75         9\nweighted avg       0.84      0.78      0.76         9\n"
+        },
+        {
+            "model_name": "xgboost_classifier",
+            "accuracy": 0.6666666666666666,
+            "precision": 0.625,
+            "recall": 1.0,
+            "f1": 0.7692307692307693,
+            "roc_auc": 0.5,
+            "best_threshold": 0.3,
+            "validation_f1_at_best_threshold": 0.4444444444444444,
+            "confusion_matrix": [
+                [
+                    1,
+                    3
+                ],
+                [
+                    0,
+                    5
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      0.25      0.40         4\n           1       0.62      1.00      0.77         5\n\n    accuracy                           0.67         9\n   macro avg       0.81      0.62      0.58         9\nweighted avg       0.79      0.67      0.61         9\n"
+        },
+        {
+            "model_name": "random_forest_classifier_tuned",
+            "accuracy": 0.7777777777777778,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "f1": 0.8333333333333334,
+            "roc_auc": 0.65,
+            "best_threshold": 0.52,
+            "validation_f1_at_best_threshold": 0.5,
+            "confusion_matrix": [
+                [
+                    2,
+                    2
+                ],
+                [
+                    0,
+                    5
+                ]
+            ],
+            "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      0.50      0.67         4\n           1       0.71      1.00      0.83         5\n\n    accuracy                           0.78         9\n   macro avg       0.86      0.75      0.75         9\nweighted avg       0.84      0.78      0.76         9\n",
+            "tuning": {
+                "best_params": {
+                    "model__max_depth": null,
+                    "model__min_samples_split": 5,
+                    "model__n_estimators": 200
+                },
+                "best_cv_score": 0.8008255933952527
+            }
+        }
+    ],
+    "best_classifier": "random_forest_classifier",
+    "best_classifier_metrics": {
+        "model_name": "random_forest_classifier",
+        "accuracy": 0.7777777777777778,
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1": 0.8333333333333334,
+        "roc_auc": 0.65,
+        "best_threshold": 0.5,
+        "validation_f1_at_best_threshold": 0.5,
+        "confusion_matrix": [
+            [
+                2,
+                2
+            ],
+            [
+                0,
+                5
+            ]
+        ],
+        "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      0.50      0.67         4\n           1       0.71      1.00      0.83         5\n\n    accuracy                           0.78         9\n   macro avg       0.86      0.75      0.75         9\nweighted avg       0.84      0.78      0.76         9\n"
+    },
+    "regression_results": [
+        {
+            "model_name": "linear_regression",
+            "mae": 0.029278133062146144,
+            "rmse": 0.034762109881166,
+            "r2": -0.35945481881403896
+        },
+        {
+            "model_name": "decision_tree_regressor",
+            "mae": 0.04444444444444446,
+            "rmse": 0.05206833117271106,
+            "r2": -2.049999999999999
+        },
+        {
+            "model_name": "random_forest_regressor",
+            "mae": 0.026499999999999573,
+            "rmse": 0.034287335242398555,
+            "r2": -0.3225740277777016
+        },
+        {
+            "model_name": "xgboost_regressor",
+            "mae": 0.029293576081593838,
+            "rmse": 0.037382126632943574,
+            "r2": -0.5721013155516048
+        }
+    ],
+    "feature_importances": [
+        {
+            "feature": "rolling_mean_3",
+            "importance_mean": 0.11095776809429565,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "nb_trains_lag_1",
+            "importance_mean": 0.10153976586329412,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "rolling_std_3",
+            "importance_mean": 0.08378768704778346,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "lag_1",
+            "importance_mean": 0.08013168317359345,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "nb_trains",
+            "importance_mean": 0.07773339206862907,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "trend_3",
+            "importance_mean": 0.06015163300469701,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "rolling_mean_6",
+            "importance_mean": 0.03605023675367785,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "axe",
+            "importance_mean": 0.02361637270854584,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "nb_trains_rolling_mean_3",
+            "importance_mean": 0.01677339950027191,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "month_sin",
+            "importance_mean": 0.013530348545410643,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "year",
+            "importance_mean": 0.011170269661007676,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "lag_3",
+            "importance_mean": 0.010379426834681595,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "month_cos",
+            "importance_mean": 0.006308023161450891,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "month",
+            "importance_mean": 0.0052361945446816474,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "quarter",
+            "importance_mean": 0.005225578831036599,
+            "importance_std": 0.0
+        },
+        {
+            "feature": "lag_2",
+            "importance_mean": 0.0,
+            "importance_std": 0.0
+        }
+    ]
+}

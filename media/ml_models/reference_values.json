@@ -1,0 +1,11 @@
+{
+    "axe": "Paris-Lille",
+    "month": 6.0,
+    "year": 2024.0,
+    "quarter": 2.0,
+    "month_sin": 1.2246467991473532e-16,
+    "month_cos": -0.4999999999999998,
+    "lag_1": 0.9,
+    "rolling_mean_3": 0.8983333333333334,
+    "nb_trains": 103.5
+}

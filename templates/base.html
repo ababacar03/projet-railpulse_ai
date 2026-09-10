@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PrédicRail IA{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+</head>
+
+<body>
+<div class="page-bg">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+</div>
+
+<header class="site-header">
+    <div class="header-container">
+        <a href="{% url 'core:home' %}" class="brand">
+            <div class="brand-badge">PR</div>
+
+            <div class="brand-text">
+                <h1>PrédicRail IA</h1>
+            </div>
+        </a>
+
+        <nav class="main-nav" aria-label="Navigation principale">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <a href="{% url 'data_management:dataset_list' %}">Données</a>
+            <a href="{% url 'prediction:prediction_home' %}">Prédire un retard</a>
+            <a href="{% url 'prediction:prediction_history' %}">Historique</a>
+            <a href="{% url 'prediction:model_evaluation' %}">Performances</a>
+            <a href="{% url 'core:about' %}">À propos</a>
+
+            <a
+                href="{% url 'dashboard:dashboard_home' %}"
+                class="dashboard-link"
+            >
+                Tableau de bord
+            </a>
+        </nav>
+
+        <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Changer le thème"
+        >
+            <span class="theme-toggle-icon" id="themeToggleIcon">◐</span>
+        </button>
+    </div>
+</header>
+
+<div class="layout-shell">
+    <aside class="side-rail">
+        <div class="side-rail-card">
+            <p class="side-rail-label">Accès rapide</p>
+
+            <a href="{% url 'core:home' %}" class="side-rail-link">
+                Accueil
+            </a>
+
+            <a
+                href="{% url 'data_management:dataset_list' %}"
+                class="side-rail-link"
+            >
+                Importer des données
+            </a>
+
+            <a
+                href="{% url 'prediction:prediction_home' %}"
+                class="side-rail-link"
+            >
+                Faire une prédiction
+            </a>
+
+            <a
+                href="{% url 'prediction:prediction_history' %}"
+                class="side-rail-link"
+            >
+                Voir l'historique
+            </a>
+
+            <a
+                href="{% url 'dashboard:dashboard_home' %}"
+                class="side-rail-link"
+            >
+                Consulter les résultats
+            </a>
+        </div>
+
+        <div class="side-rail-card side-rail-card-dark">
+            <p class="side-rail-label">État du service</p>
+            <h3>Prêt à analyser</h3>
+
+            <p class="side-rail-text">
+                Importez vos données puis lancez une prévision
+                en quelques étapes.
+            </p>
+        </div>
+    </aside>
+
+    <main class="page-wrapper">
+        {% if messages %}
+            <div class="messages-stack">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const root = document.documentElement;
+    const button = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeToggleIcon');
+    const storageKey = 'predicrail-theme';
+
+    function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+
+        if (icon) {
+            icon.textContent = theme === 'dark' ? '☀' : '◐';
+        }
+    }
+
+    const savedTheme = localStorage.getItem(storageKey);
+
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+        applyTheme(savedTheme);
+    } else {
+        applyTheme('light');
+    }
+
+    if (button) {
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+
+            const currentTheme =
+                root.getAttribute('data-theme') || 'light';
+
+            const nextTheme =
+                currentTheme === 'light' ? 'dark' : 'light';
+
+            localStorage.setItem(storageKey, nextTheme);
+            applyTheme(nextTheme);
+        });
+    }
+});
+</script>
+</body>
+</html>
