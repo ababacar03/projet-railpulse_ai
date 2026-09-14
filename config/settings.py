@@ -7,7 +7,7 @@ SECRET_KEY = 'django-insecure-change-this-key-later-for-production'
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    "projet-railpulse-ai-1.onrender.com",
+    "projet-railpulse-ai-2.onrender.com",
     "localhost",
     "127.0.0.1",
 ]
