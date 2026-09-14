@@ -3,13 +3,16 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-change-this-key-later-for-production'
-
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = [
     "projet-railpulse-ai-2.onrender.com",
     "localhost",
     "127.0.0.1",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://projet-railpulse-ai-2.onrender.com",
 ]
 
 INSTALLED_APPS = [
