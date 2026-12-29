@@ -116,6 +116,12 @@ def compute_local_explanations(model, calibrator_bundle, input_df, feature_names
         else:
             reference_value = "Inconnu" if feature == 'axe' else 0
 
+        # Reference means may be fractional even when the input is an integer.
+        # Explicitly permit that precision (pandas 3 rejects implicit upcasting).
+        if feature != 'axe':
+            modified_df[feature] = modified_df[feature].astype(float)
+            reference_value = float(reference_value)
+
         modified_df.at[0, feature] = reference_value
 
         modified_raw_proba = float(model.predict_proba(modified_df)[0][1])
