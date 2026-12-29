@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import (
     RandomForestClassifier,
@@ -38,9 +40,18 @@ DATA_PATH = BASE_DIR / "media" / "processed"
 MODEL_PATH = BASE_DIR / "ml_models"
 
 MODEL_PATH.mkdir(parents=True, exist_ok=True)
+TRAIN_JOBS = max(1, int(os.environ.get('RAILPULSE_TRAIN_JOBS', '1')))
 
 
-def load_latest_dataset():
+def load_latest_dataset(dataset_path=None):
+    # Render uses an explicit, versioned dataset instead of a locally uploaded file.
+    if dataset_path is not None:
+        path = Path(dataset_path).resolve()
+        if not path.is_file():
+            raise FileNotFoundError(f"Dataset introuvable : {path}")
+        print(f"Dataset utilisé : {path.name}")
+        return pd.read_csv(path), path.name
+
     files = list(DATA_PATH.glob("*.csv"))
     if not files:
         raise FileNotFoundError("Aucun dataset prétraité trouvé dans media/processed/.")
@@ -195,8 +206,8 @@ def evaluate_regressor(name, pipeline, X_train, y_train, X_test, y_test):
 
 def tune_random_forest_classifier(preprocessor, X_train, y_train):
     pipeline = Pipeline(steps=[
-        ('preprocessor', preprocessor),
-        ('model', RandomForestClassifier(class_weight='balanced', random_state=42))
+        ('preprocessor', clone(preprocessor)),
+        ('model', RandomForestClassifier(class_weight='balanced', random_state=42, n_jobs=TRAIN_JOBS))
     ])
 
     param_grid = {
@@ -210,7 +221,7 @@ def tune_random_forest_classifier(preprocessor, X_train, y_train):
         param_grid=param_grid,
         scoring='f1',
         cv=3,
-        n_jobs=-1
+        n_jobs=TRAIN_JOBS
     )
     grid.fit(X_train, y_train)
 
@@ -227,8 +238,8 @@ def build_correlation_matrix(df):
     return numeric_df.corr()
 
 
-def main():
-    df, filename = load_latest_dataset()
+def main(dataset_path=None):
+    df, filename = load_latest_dataset(dataset_path)
 
     if 'date' not in df.columns:
         raise ValueError("La colonne 'date' est nécessaire.")
@@ -274,7 +285,8 @@ def main():
         "random_forest_classifier": RandomForestClassifier(
             n_estimators=300,
             class_weight='balanced',
-            random_state=42
+            random_state=42,
+            n_jobs=TRAIN_JOBS
         ),
         "xgboost_classifier": XGBClassifier(
             n_estimators=300,
@@ -283,7 +295,8 @@ def main():
             subsample=0.9,
             colsample_bytree=0.9,
             eval_metric='logloss',
-            random_state=42
+            random_state=42,
+            n_jobs=TRAIN_JOBS
         ),
     }
 
@@ -296,7 +309,7 @@ def main():
         print(f"\n===== Classification : {model_name} =====")
 
         pipeline = Pipeline(steps=[
-            ('preprocessor', preprocessor),
+            ('preprocessor', clone(preprocessor)),
             ('model', estimator)
         ])
 
@@ -342,7 +355,8 @@ def main():
         "decision_tree_regressor": DecisionTreeRegressor(max_depth=5, random_state=42),
         "random_forest_regressor": RandomForestRegressor(
             n_estimators=300,
-            random_state=42
+            random_state=42,
+            n_jobs=TRAIN_JOBS
         ),
         "xgboost_regressor": XGBRegressor(
             n_estimators=300,
@@ -350,7 +364,8 @@ def main():
             learning_rate=0.05,
             subsample=0.9,
             colsample_bytree=0.9,
-            random_state=42
+            random_state=42,
+            n_jobs=TRAIN_JOBS
         ),
     }
 
@@ -360,7 +375,7 @@ def main():
         print(f"\n===== Régression : {model_name} =====")
 
         pipeline = Pipeline(steps=[
-            ('preprocessor', preprocessor),
+            ('preprocessor', clone(preprocessor)),
             ('model', estimator)
         ])
 
@@ -410,6 +425,19 @@ def main():
     if best_cls_metrics.get("best_threshold") is not None:
         joblib.dump(best_cls_metrics["best_threshold"], MODEL_PATH / "threshold.pkl")
 
+    # Keep inference metadata associated with this exact saved classifier.
+    # Comparative models are not calibrated.
+    joblib.dump({'type': 'none', 'object': None}, MODEL_PATH / "calibrator.pkl")
+    reference_values = {}
+    for feature in features:
+        values = X_train[feature].dropna()
+        if feature == "axe":
+            reference_values[feature] = str(values.mode().iloc[0]) if not values.empty else "Inconnu"
+        else:
+            reference_values[feature] = float(values.median()) if not values.empty else 0.0
+    with open(MODEL_PATH / "reference_values.json", "w", encoding="utf-8") as f:
+        json.dump(reference_values, f, ensure_ascii=False, indent=4)
+
     with open(MODEL_PATH / "comparative_results.json", "w", encoding="utf-8") as f:
         json.dump({
             "dataset_used": filename,
@@ -431,4 +459,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Entraîner et comparer les modèles RailPulse.")
+    parser.add_argument("--dataset", type=Path, help="CSV prétraité explicite (facultatif)")
+    args = parser.parse_args()
+    main(args.dataset)

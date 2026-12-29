@@ -158,7 +158,7 @@ python manage.py test
 
 ## Configuration et production
 
-La configuration actuelle est prévue pour le développement local (`DEBUG = True`, SQLite et serveur Django). Avant un déploiement, il faut notamment :
+La configuration actuelle utilise `DEBUG = False` et SQLite. Pour le développement local, utiliser le serveur Django ; pour Render, utiliser Gunicorn. Avant un déploiement, il faut notamment :
 
 - définir une `SECRET_KEY` sécurisée via une variable d’environnement ;
 - désactiver `DEBUG` ;
@@ -166,3 +166,26 @@ La configuration actuelle est prévue pour le développement local (`DEBUG = Tru
 - utiliser une base de données adaptée à la production ;
 - servir correctement les fichiers statiques et médias ;
 - protéger les fichiers de données et les modèles selon leur niveau de sensibilité.
+
+
+### Déploiement Render — modèles disponibles dès le lancement
+
+Les fichiers `.pkl` ne sont pas versionnés : ils sont régénérés pendant le build, à partir du CSV prétraité versionné
+`data/raw/sncf_dataset_master_rich_volume_10000plus_processed.csv`. Les artefacts de prédiction et d'évaluation sont écrits ensemble dans `ml_models/`, le répertoire lu par Django. Les anciens résultats inclus dans `media/ml_models/` ne sont donc pas utilisés pour servir le modèle réentraîné.
+
+Dans les paramètres d'un service web Render Python existant :
+
+- **Build Command** : `bash scripts/build_render.sh`
+- **Start Command** : `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+
+Le build installe les dépendances, entraîne et compare les modèles à partir du CSV explicite, vérifie les artefacts et effectue une vraie prédiction, puis collecte les fichiers statiques. Un échec du test empêche le déploiement. L'entraînement peut prendre plusieurs minutes selon les ressources de l'instance Render ; le parallélisme est limité à un worker par défaut.
+
+Pour reproduire la vérification en local (après installation des dépendances) :
+
+```bash
+python scripts/train_comparative_models.py --dataset data/raw/sncf_dataset_master_rich_volume_10000plus_processed.csv
+python scripts/smoke_test_model.py
+python manage.py check
+```
+
+La base SQLite et les fichiers générés à l'exécution restent soumis aux limites du stockage éphémère d'un service Render sans disque persistant.
